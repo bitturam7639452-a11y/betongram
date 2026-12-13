@@ -2,542 +2,139 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>BETOGRAM</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
-      --border: #475569;
+      --bg: #0b111a;
+      --card: #131c28;
+      --card-2: #192536;
+      --text: #f3f6fa;
+      --muted: #9fb0c7;
+      --accent: #2589f5;
+      --like: #22c55e;
+      --border: rgba(255, 255, 255, 0.09);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px);
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* हर मोबाइल स्क्रीन पर एक जैसा लेआउट */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-right: max(12px, env(safe-area-inset-right, 0px));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 26, 0.95);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      padding-top: calc(10px + var(--safe-top));
+      padding-bottom: 10px;
+      padding-left: 4px;
+      padding-right: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; color: var(--accent); }
-    .badge { font-size: 0.72rem; background: var(--card-2); color: var(--text); padding: 4px 8px; border-radius: 999px; }
-    .container { max-width: 540px; margin: 0 auto; padding: 12px; }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #4da3ff;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .main-content {
+      flex: 1;
+      padding-top: 12px;
+      padding-bottom: calc(82px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 14px;
-    }
-    h2, h3 { margin-bottom: 10px; font-size: 1.05rem; }
-    p.muted { color: var(--muted); font-size: 0.88rem; margin-bottom: 10px; }
-    input, textarea, select {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 10px; font-size: 0.95rem;
-    }
-    button {
-      background: var(--accent); color: #082f49; border: none;
-      border-radius: 10px; padding: 9px 14px; font-weight: 700;
-      cursor: pointer; font-size: 0.9rem;
-    }
-    button.secondary { background: var(--card-2); color: var(--text); }
-    button.green { background: var(--accent-2); color: #052e16; }
-    button.danger { background: var(--danger); color: #fff; }
-    button.small { padding: 6px 10px; font-size: 0.8rem; }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .between { display: flex; justify-content: space-between; align-items: center; }
-    .post-media { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; margin: 8px 0; background: #000; }
-    .comment-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
-    .comment-item { font-size: 0.86rem; padding: 5px 0; border-bottom: 1px dashed rgba(148,163,184,0.2); }
-    .msg-item { background: var(--bg); padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 0.88rem; }
-    .hidden { display: none; }
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-      background: rgba(15, 23, 42, 0.98); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
-    }
-    .nav-btn {
-      background: transparent; color: var(--muted); display: flex;
-      flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-size: 0.72rem;
-    }
-    .nav-btn.active { color: var(--accent); }
-    .pill-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); margin-right: 6px; }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">BETOGRAM</div>
-    <div class="row">
-      <span id="headerUser" class="badge">Guest</span>
-      <button id="authActionBtn" class="small secondary" onclick="openAuthModal()">Login / Signup</button>
-    </div>
-  </header>
-
-  <div class="container">
-    <!-- Auth Card -->
-    <div id="authCard" class="card hidden">
-      <div class="between">
-        <h2 id="authTitle">BETOGRAM Login</h2>
-        <button class="small secondary" onclick="closeAuthCard()">बंद करें</button>
-      </div>
-      <p class="muted">अभी यह v0.1 लोकल डेमो है (₹0)। अगले स्टेप में हम इसे क्लाउड डेटाबेस से जोड़ेंगे।</p>
-      <div id="signupNameWrap" class="hidden">
-        <input type="text" id="authName" placeholder="आपका पूरा नाम (जैसे: Bittu Kumar)" />
-      </div>
-      <input type="text" id="authUsername" placeholder="यूज़रनेम (जैसे: bittu_bhai)" />
-      <input type="password" id="authPassword" placeholder="पासवर्ड" />
-      <div class="row">
-        <button id="authSubmitBtn" onclick="handleAuthSubmit()">Login करें</button>
-        <button class="secondary" onclick="toggleAuthMode()">नया अकाउंट बनाएँ (Signup)</button>
-      </div>
-    </div>
-
-    <!-- Tab 1: Feed -->
-    <section id="tab-feed">
-      <div id="feedList"></div>
-    </section>
-
-    <!-- Tab 2: Search & Users -->
-    <section id="tab-search" class="hidden">
-      <div class="card">
-        <h3>यूज़र या पोस्ट खोजें</h3>
-        <input type="text" id="searchInput" placeholder="नाम, @username या पोस्ट कैप्शन लिखें..." oninput="renderSearch()" />
-      </div>
-      <div id="searchResults"></div>
-    </section>
-
-    <!-- Tab 3: Create Post -->
-    <section id="tab-create" class="hidden">
-      <div class="card">
-        <h3>नई पोस्ट बनाएँ (Photo / Video / Text)</h3>
-        <textarea id="postCaption" rows="3" placeholder="आप क्या शेयर करना चाहते हैं?"></textarea>
-        <label class="muted" style="display:block; margin-bottom:6px;">फ़ोटो या वीडियो चुनें (वैकल्पिक):</label>
-        <input type="file" id="postFile" accept="image/*,video/*" />
-        <button class="green" onclick="createPost()">पोस्ट पब्लिश करें</button>
-      </div>
-    </section>
-
-    <!-- Tab 4: Messages & Notifications -->
-    <section id="tab-inbox" class="hidden">
-      <div class="card">
-        <h3>नोटिफिकेशन्स</h3>
-        <div id="notifList"></div>
-      </div>
-      <div class="card">
-        <h3>मैसेजिंग (Direct Message)</h3>
-        <select id="msgRecipient"></select>
-        <input type="text" id="msgText" placeholder="मैसेज लिखें..." />
-        <button onclick="sendMessage()">मैसेज भेजें</button>
-        <div id="msgList" style="margin-top:12px;"></div>
-      </div>
-    </section>
-
-    <!-- Tab 5: Profile -->
-    <section id="tab-profile" class="hidden">
-      <div id="profileCard" class="card"></div>
-      <h3 style="margin-left:4px;">मेरी पोस्ट्स</h3>
-      <div id="myPostsList"></div>
-    </section>
-  </div>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="feed" onclick="switchTab('feed', this)">🏠<span>Feed</span></button>
-    <button class="nav-btn" data-tab="search" onclick="switchTab('search', this)">🔍<span>Search</span></button>
-    <button class="nav-btn" data-tab="create" onclick="switchTab('create', this)">➕<span>Post</span></button>
-    <button class="nav-btn" data-tab="inbox" onclick="switchTab('inbox', this)">💬<span>Inbox</span></button>
-    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">👤<span>Profile</span></button>
-  </nav>
-
-  <script>
-    const DB_KEY = "betogram_v01_db";
-    let isSignupMode = false;
-
-    const defaultDB = {
-      currentUser: "bittu_bhai",
-      users: {
-        "bittu_bhai": {
-          name: "बिट्टू भाई",
-          username: "bittu_bhai",
-          password: "123",
-          bio: "BETOGRAM builder | Jharkhand",
-          following: ["suman_ji"]
-        },
-        "suman_ji": {
-          name: "सुमन",
-          username: "suman_ji",
-          password: "123",
-          bio: "Family & photography",
-          following: ["bittu_bhai"]
-        }
-      },
-      posts: [
-        {
-          id: "p1",
-          author: "bittu_bhai",
-          caption: "BETOGRAM प्रोजेक्ट का पहला वर्ज़न तैयार हो रहा है!",
-          mediaType: "none",
-          mediaData: "",
-          likes: ["suman_ji"],
-          comments: [{ user: "suman_ji", text: "बहुत बढ़िया! आगे बढ़ाते रहो।" }],
-          createdAt: "अभी"
-        }
-      ],
-      messages: [
-        { from: "suman_ji", to: "bittu_bhai", text: "नमस्ते बिट्टू भाई, BETOGRAM कैसा चल रहा है?" }
-      ],
-      notifications: [
-        { text: "suman_ji ने आपकी पहली पोस्ट को लाइक किया।", user: "bittu_bhai" }
-      ]
-    };
-
-    function loadDB() {
-      const raw = localStorage.getItem(DB_KEY);
-      if (!raw) {
-        localStorage.setItem(DB_KEY, JSON.stringify(defaultDB));
-        return structuredClone(defaultDB);
-      }
-      try { return JSON.parse(raw); } catch { return structuredClone(defaultDB); }
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      width: 100%;
     }
 
-    function saveDB(db) {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    .post-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    let db = loadDB();
-
-    function escapeHTML(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    .author-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
-    function updateHeader() {
-      const u = db.currentUser ? db.users[db.currentUser] : null;
-      document.getElementById("headerUser").textContent = u ? `@${u.username}` : "Guest";
-      document.getElementById("authActionBtn").textContent = u ? "Switch / Logout" : "Login / Signup";
+    .author-name {
+      font-weight: 700;
+      font-size: 15px;
+      word-break: break-word;
     }
 
-    function openAuthModal() {
-      document.getElementById("authCard").classList.remove("hidden");
+    .author-meta {
+      font-size: 12px;
+      color: var(--muted);
     }
 
-    function closeAuthCard() {
-      document.getElementById("authCard").classList.add("hidden");
-    }
-
-    function toggleAuthMode() {
-      isSignupMode = !isSignupMode;
-      document.getElementById("authTitle").textContent = isSignupMode ? "नया अकाउंट बनाएँ (Signup)" : "BETOGRAM Login";
-      document.getElementById("signupNameWrap").classList.toggle("hidden", !isSignupMode);
-      document.getElementById("authSubmitBtn").textContent = isSignupMode ? "अकाउंट बनाएँ" : "Login करें";
-    }
-
-    function handleAuthSubmit() {
-      const username = document.getElementById("authUsername").value.trim().toLowerCase().replace(/\s+/g, "_");
-      const password = document.getElementById("authPassword").value;
-      const name = document.getElementById("authName").value.trim();
-
-      if (!username || !password) {
-        alert("कृपया यूज़रनेम और पासवर्ड भरें।");
-        return;
-      }
-
-      if (isSignupMode) {
-        if (db.users[username]) {
-          alert("यह यूज़रनेम पहले से मौजूद है।");
-          return;
-        }
-        db.users[username] = {
-          name: name || username,
-          username,
-          password,
-          bio: "नया BETOGRAM यूज़र",
-          following: []
-        };
-        db.currentUser = username;
-        db.notifications.unshift({ text: `स्वागत है ${name || username}! आपका अकाउंट बन गया।`, user: username });
-        saveDB(db);
-        closeAuthCard();
-        renderAll();
-      } else {
-        const user = db.users[username];
-        if (!user || user.password !== password) {
-          alert("गलत यूज़रनेम या पासवर्ड। (डेमो यूज़र: bittu_bhai / पासवर्ड: 123)");
-          return;
-        }
-        db.currentUser = username;
-        saveDB(db);
-        closeAuthCard();
-        renderAll();
-      }
-    }
-
-    function requireLogin() {
-      if (!db.currentUser || !db.users[db.currentUser]) {
-        openAuthModal();
-        alert("कृपया पहले Login या Signup करें।");
-        return false;
-      }
-      return true;
-    }
-
-    function switchTab(tabName, btnEl) {
-      ["feed", "search", "create", "inbox", "profile"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
-      });
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      renderAll();
-    }
-
-    function toggleFollow(targetUser) {
-      if (!requireLogin()) return;
-      if (targetUser === db.currentUser) return;
-      const me = db.users[db.currentUser];
-      const idx = me.following.indexOf(targetUser);
-      if (idx === -1) {
-        me.following.push(targetUser);
-        db.notifications.unshift({ text: `@${db.currentUser} ने @${targetUser} को फॉलो किया।`, user: targetUser });
-      } else {
-        me.following.splice(idx, 1);
-      }
-      saveDB(db);
-      renderAll();
-    }
-
-    function toggleLike(postId) {
-      if (!requireLogin()) return;
-      const post = db.posts.find(p => p.id === postId);
-      if (!post) return;
-      const idx = post.likes.indexOf(db.currentUser);
-      if (idx === -1) {
-        post.likes.push(db.currentUser);
-        if (post.author !== db.currentUser) {
-          db.notifications.unshift({ text: `@${db.currentUser} ने आपकी पोस्ट लाइक की।`, user: post.author });
-        }
-      } else {
-        post.likes.splice(idx, 1);
-      }
-      saveDB(db);
-      renderAll();
-    }
-
-    function addComment(postId) {
-      if (!requireLogin()) return;
-      const input = document.getElementById(`cinput-${postId}`);
-      const text = input.value.trim();
-      if (!text) return;
-      const post = db.posts.find(p => p.id === postId);
-      if (!post) return;
-      post.comments.push({ user: db.currentUser, text });
-      if (post.author !== db.currentUser) {
-        db.notifications.unshift({ text: `@${db.currentUser} ने कमेंट किया: "${text}"`, user: post.author });
-      }
-      input.value = "";
-      saveDB(db);
-      renderAll();
-    }
-
-    function createPost() {
-      if (!requireLogin()) return;
-      const caption = document.getElementById("postCaption").value.trim();
-      const fileInput = document.getElementById("postFile");
-      const file = fileInput.files && fileInput.files[0];
-
-      if (!caption && !file) {
-        alert("कृपया कुछ लिखें या फ़ोटो/वीडियो चुनें।");
-        return;
-      }
-
-      const finishPost = (mediaType, mediaData) => {
-        db.posts.unshift({
-          id: "p_" + Date.now(),
-          author: db.currentUser,
-          caption,
-          mediaType,
-          mediaData,
-          likes: [],
-          comments: [],
-          createdAt: "अभी"
-        });
-        document.getElementById("postCaption").value = "";
-        fileInput.value = "";
-        saveDB(db);
-        alert("पोस्ट पब्लिश हो गई!");
-        switchTab("feed", document.querySelector('.nav-btn[data-tab="feed"]'));
-      };
-
-      if (!file) {
-        finishPost("none", "");
-        return;
-      }
-
-      if (file.size > 4 * 1024 * 1024) {
-        alert("लोकल डेमो में कृपया 4 MB से छोटी फ़ाइल चुनें।");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const mediaType = file.type.startsWith("video/") ? "video" : "image";
-        finishPost(mediaType, reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function renderPostCard(post) {
-      const authorObj = db.users[post.author] || { name: post.author, username: post.author };
-      const liked = db.currentUser && post.likes.includes(db.currentUser);
-      const me = db.currentUser ? db.users[db.currentUser] : null;
-      const isFollowing = me && me.following.includes(post.author);
-
-      let mediaHtml = "";
-      if (post.mediaType === "image" && post.mediaData) {
-        mediaHtml = `<img class="post-media" src="${post.mediaData}" alt="Post image" />`;
-      } else if (post.mediaType === "video" && post.mediaData) {
-        mediaHtml = `<video class="post-media" src="${post.mediaData}" controls playsinline></video>`;
-      }
-
-      const commentsHtml = post.comments.map(c =>
-        `<div class="comment-item"><b>@${escapeHTML(c.user)}</b>: ${escapeHTML(c.text)}</div>`
-      ).join("");
-
-      const followBtn = (db.currentUser && post.author !== db.currentUser)
-        ? `<button class="small ${isFollowing ? "secondary" : ""}" onclick="toggleFollow('${escapeHTML(post.author)}')">${isFollowing ? "Following" : "Follow"}</button>`
-        : "";
-
-      return `
-        <div class="card">
-          <div class="between">
-            <div>
-              <b>${escapeHTML(authorObj.name)}</b> <span class="muted">@${escapeHTML(post.author)}</span>
-              <div class="muted" style="font-size:0.75rem;">${escapeHTML(post.createdAt)}</div>
-            </div>
-            ${followBtn}
-          </div>
-          ${post.caption ? `<p style="margin-top:8px;">${escapeHTML(post.caption)}</p>` : ""}
-          ${mediaHtml}
-          <div class="row" style="margin-top:8px;">
-            <button class="small ${liked ? "green" : "secondary"}" onclick="toggleLike('${post.id}')">
-              ${liked ? "❤️ Liked" : "🤍 Like"} (${post.likes.length})
-            </button>
-            <span class="muted">💬 ${post.comments.length} Comments</span>
-          </div>
-          <div class="comment-box">
-            ${commentsHtml}
-            <div class="row" style="margin-top:8px;">
-              <input id="cinput-${post.id}" type="text" placeholder="कमेंट लिखें..." style="margin-bottom:0; flex:1;" />
-              <button class="small" onclick="addComment('${post.id}')">भेजें</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderFeed() {
-      const el = document.getElementById("feedList");
-      if (!db.posts.length) {
-        el.innerHTML = `<div class="card"><p class="muted">अभी कोई पोस्ट नहीं है।</p></div>`;
-        return;
-      }
-      el.innerHTML = db.posts.map(renderPostCard).join("");
-    }
-
-    function renderSearch() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const el = document.getElementById("searchResults");
-      const users = Object.values(db.users).filter(u =>
-        !q || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)
-      );
-      const posts = db.posts.filter(p =>
-        !q || p.caption.toLowerCase().includes(q) || p.author.toLowerCase().includes(q)
-      );
-
-      const userCards = users.map(u => {
-        const me = db.currentUser ? db.users[db.currentUser] : null;
-        const isFollowing = me && me.following.includes(u.username);
-        const btn = (db.currentUser && u.username !== db.currentUser)
-          ? `<button class="small ${isFollowing ? "secondary" : ""}" onclick="toggleFollow('${escapeHTML(u.username)}')">${isFollowing ? "Following" : "Follow"}</button>`
-          : "";
-        return `<div class="card between"><div><b>${escapeHTML(u.name)}</b> <span class="muted">@${escapeHTML(u.username)}</span><div class="muted">${escapeHTML(u.bio)}</div></div>${btn}</div>`;
-      }).join("");
-
-      el.innerHTML = `<h3>लोग</h3>${userCards || `<p class="muted">कोई यूज़र नहीं मिला।</p>`}<h3 style="margin-top:12px;">पोस्ट्स</h3>${posts.map(renderPostCard).join("") || `<p class="muted">कोई पोस्ट नहीं मिली।</p>`}`;
-    }
-
-    function sendMessage() {
-      if (!requireLogin()) return;
-      const to = document.getElementById("msgRecipient").value;
-      const text = document.getElementById("msgText").value.trim();
-      if (!to || !text) return;
-      db.messages.push({ from: db.currentUser, to, text });
-      db.notifications.unshift({ text: `@${db.currentUser} ने आपको मैसेज भेजा।`, user: to });
-      document.getElementById("msgText").value = "";
-      saveDB(db);
-      renderInbox();
-    }
-
-    function renderInbox() {
-      const notifEl = document.getElementById("notifList");
-      const myNotifs = db.notifications.filter(n => !db.currentUser || n.user === db.currentUser);
-      notifEl.innerHTML = myNotifs.length
-        ? myNotifs.slice(0, 10).map(n => `<div class="msg-item"><span class="pill-dot"></span>${escapeHTML(n.text)}</div>`).join("")
-        : `<p class="muted">कोई नया नोटिफिकेशन नहीं है।</p>`;
-
-      const sel = document.getElementById("msgRecipient");
-      const others = Object.keys(db.users).filter(u => u !== db.currentUser);
-      sel.innerHTML = others.map(u => `<option value="${escapeHTML(u)}">@${escapeHTML(u)} (${escapeHTML(db.users[u].name)})</option>`).join("");
-
-      const msgEl = document.getElementById("msgList");
-      const relevantMsgs = db.messages.filter(m =>
-        !db.currentUser || m.from === db.currentUser || m.to === db.currentUser
-      );
-      msgEl.innerHTML = relevantMsgs.length
-        ? relevantMsgs.map(m => `<div class="msg-item"><b>@${escapeHTML(m.from)} → @${escapeHTML(m.to)}:</b> ${escapeHTML(m.text)}</div>`).join("")
-        : `<p class="muted">अभी कोई मैसेज नहीं है।</p>`;
-    }
-
-    function saveBio() {
-      if (!requireLogin()) return;
-      const newBio = document.getElementById("bioInput").value.trim();
-      db.users[db.currentUser].bio = newBio;
-      saveDB(db);
-      renderProfile();
-      alert("Bio अपडेट हो गया।");
-    }
-
-    function renderProfile() {
-      const pCard = document.getElementById("profileCard");
-      const myPostsEl = document.getElementById("myPostsList");
-      if (!db.currentUser || !db.users[db.currentUser]) {
-        pCard.innerHTML = `<p class="muted">प्रोफ़ाइल देखने या एडिट करने के लिए Login करें।</p><button onclick="openAuthModal()">Login / Signup</button>`;
-        myPostsEl.innerHTML = "";
-        return;
-      }
-      const u = db.users[db.currentUser];
-      const followersCount = Object.values(db.users).filter(x => x.following.includes(u.username)).length;
-      pCard.innerHTML = `
-        <h2>${escapeHTML(u.name)} <span class="muted">@${escapeHTML(u.username)}</span></h2>
-        <p class="muted">Followers: <b>${followersCount}</b> · Following: <b>${u.following.length}</b></p>
-        <input id="bioInput" type="text" value="${escapeHTML(u.bio)}" placeholder="अपना Bio लिखें..." />
-        <button class="small" onclick="saveBio()">Bio सेव करें</button>
-      `;
-      const mine = db.posts.filter(p => p.author === u.username);
-      myPostsEl.innerHTML = mine.length ? mine.map(renderPostCard).join("") : `<div class="card"><p class="muted">आपने अभी कोई पोस्ट नहीं डाली है।</p></div>`;
-    }
-
-    function renderAll() {
-      updateHeader();
-      renderFeed();
-      renderSearch();
-      renderInbox();
-      renderProfile();
-    }
-
-    renderAll();
-  </script>
-</body>
-</html>
+    .post-text {
+      font-size: 15px;
+      margin-bottom
